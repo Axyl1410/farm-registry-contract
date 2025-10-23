@@ -74,7 +74,10 @@ describe("ProductSupplyChain", async () => {
     assert.equal(batch.productCode, "BATCH001");
     assert.equal(batch.harvestDate, 1700000000n);
     assert.equal(batch.region, "Mekong Delta");
-    assert.equal(batch.creator, writer.account.address);
+    assert.equal(
+      batch.creator.toLowerCase(),
+      writer.account.address.toLowerCase()
+    );
     assert.equal(batch.exists, true);
 
     // Get batch count
@@ -164,7 +167,10 @@ describe("ProductSupplyChain", async () => {
     assert.equal(transactions[0].step, 0); // Farm
     assert.equal(transactions[0].action, "Harvested");
     assert.equal(transactions[0].location, "Field A1");
-    assert.equal(transactions[0].actor, writer.account.address);
+    assert.equal(
+      transactions[0].actor.toLowerCase(),
+      writer.account.address.toLowerCase()
+    );
 
     // Verify last transaction
     assert.equal(transactions[3].step, 3); // Store
