@@ -1,27 +1,27 @@
 import { mkdirSync, writeFileSync } from "fs";
-import { network } from "hardhat";
+import { ethers } from "hardhat";
 import { join } from "path";
 
 /*
  Deploy script for ProductSupplyChain contract.
 
  Usage example:
-   npx hardhat run scripts/deploy-supply-chain.ts --network local
+   npx hardhat run scripts/deploy-supply-chain.ts --network pioneZero
 */
 
 async function main() {
-  const { viem } = await network.connect();
-  const wallets = await viem.getWalletClients();
-  if (wallets.length === 0) throw new Error("No wallet clients available");
-
-  const deployer = wallets[0];
-  const deployerAddr = deployer.account.address;
+  const [deployer] = await ethers.getSigners();
+  const deployerAddr = deployer.address;
 
   console.log("Deploying ProductSupplyChain contract...");
   console.log("Deployer:", deployerAddr);
 
-  const supplyChain = await viem.deployContract("ProductSupplyChain", []);
-  console.log("ProductSupplyChain deployed at:", supplyChain.address);
+  const SupplyChain = await ethers.getContractFactory("ProductSupplyChain");
+  const supplyChain = await SupplyChain.deploy();
+  await supplyChain.waitForDeployment();
+
+  const supplyChainAddress = await supplyChain.getAddress();
+  console.log("ProductSupplyChain deployed at:", supplyChainAddress);
 
   const deploymentsDir = join(process.cwd(), "deployments");
   try {
@@ -29,11 +29,11 @@ async function main() {
   } catch {}
 
   const deploymentData = {
-    network: "localSource",
+    network: "pioneZero",
     timestamp: new Date().toISOString(),
     deployer: deployerAddr,
     contracts: {
-      productSupplyChain: supplyChain.address,
+      productSupplyChain: supplyChainAddress,
     },
     usage: {
       writerFunctions: [
@@ -68,5 +68,3 @@ main().catch((e) => {
   console.error(e);
   process.exit(1);
 });
-
-
